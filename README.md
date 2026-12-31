@@ -24,7 +24,7 @@ locally and on AWS. It also exists
   budget burn.
 - **A supply chain that stays clean.** The demo image has zero known vulnerabilities, is scanned on
   every build and rescanned every week; every action, image and dependency is pinned, and bumped by
-  Dependabot.
+  Dependabot or Digestabot.
 - **Cheap by design, and proven.** No NAT Gateway, Spot nodes, a measured cost of $0.18 an hour,
   and a teardown that fails if anything is left billing.
 - **Every non-trivial decision written down**, in [13 decision records](docs/adr/).
@@ -174,8 +174,8 @@ percentile.
   Dockerfiles, Trivy on the image. The checks deliberately skipped are listed in
   [`.checkov.yaml`](.checkov.yaml), each with its reason: a silenced check without a justification
   hides a decision instead of documenting it.
-- **CI holds no AWS credential.** Everything is pinned and bumped by Dependabot; see
-  [docs/ci.md](docs/ci.md) for the jobs, and for the OIDC setup this account type does not allow.
+- **CI holds no AWS credential.** Everything is pinned, and bumped by Dependabot or
+  Digestabot; see [docs/ci.md](docs/ci.md) for the jobs, and for the OIDC setup this account type does not allow.
 
 ## Running it on AWS
 
@@ -349,7 +349,7 @@ changes, and why it is not here.
 ## Status
 
 Complete: the platform, its SLOs, the AWS environment and the CI are in place, and kept current by
-Dependabot and the weekly image freshness check. Logs and traces next to the metrics would be the
+Dependabot, Digestabot and the weekly image freshness check. Logs and traces next to the metrics would be the
 next addition.
 
 ## Development

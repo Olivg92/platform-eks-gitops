@@ -1,0 +1,62 @@
+name: base image bump
+
+# Proposes the newest build of the base images pinned in the demo-api
+# Dockerfile, both in one pull request. Dependabot did it until November 2026,
+# then stopped: it knows a digest bump by its tag, which never changes here.
+# Digestabot, which Chainguard wrote for its own images, compares the digests,
+# and refreshes its pull request every week while it waits (docs/adr/0011).
+#
+# GitHub holds back the checks of a pull request opened by a workflow: start
+# them with "Approve workflows to run" on the pull request, then merge it.
+on:
+  schedule:
+    # Mondays, ahead of the image freshness check.
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/base-image-bump.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    name: newest base images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the branch
+      pull-requests: write # open the pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Look for newer digests
+        id: digestabot
+        uses: chainguard-dev/digestabot@d59cd9eb405aa2cc96fe1f91cd7244600cb601e5 # v1.3.4
+        with:
+          include-files: Dockerfile
+          # A pull request that changes this file runs the same search, but
+          # opens nothing.
+          create-pr: ${{ github.event_name != 'pull_request' }}
+          # A new digest counts only if Chainguard's release workflow signed it.
+          verify-signatures: |
+            - images: cgr.dev/chainguard/
+              identity: https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main
+              issuer: https://token.actions.githubusercontent.com
+          # Signing the commit would take one more permission, for a commit that
+          # is reviewed anyway.
+          use-gitsign: "false"
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          branch-for-pr: chore/base-image-bump
+          commit-message: "chore(demo-api): bump chainguard/python to the newest build"
+          title-for-pr: "chore(demo-api): bump chainguard/python to the newest build"
+          description-for-pr: |
+            Both stages of the demo API image move to the newest build of Chainguard's free tier, whose signature was verified.
+
+            To merge it: **Approve workflows to run**, wait for the checks, merge. While it stays open, it is refreshed every Monday. See `docs/adr/0011`.
+          labels-for-pr: dependencies, docker
+
+      # Digestabot leaves out a digest it could not verify, with a mere warning.
+      - name: Fail if a signature could not be verified
+        if: steps.digestabot.outputs.verification_failures != '[]'
+        run: exit 1

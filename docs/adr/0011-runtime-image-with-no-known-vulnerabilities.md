@@ -116,3 +116,30 @@ with `@dependabot recreate` while it is under 30 days old, or by hand on its bra
 then merged. It is never closed: Dependabot does not propose again a version whose pull request was
 closed, and here that version, `latest-dev`, never changes, so a closed one would most likely hold
 back every later bump. And the freshness check stays: it is what made this visible.
+
+## Update, 2026-12-31: Digestabot raises the bumps
+
+Merging #35 unblocked nothing. Every weekly run of Dependabot from 2026-11-14 to 2026-12-26 ended on
+the same line: "Pull request #35 already exists for chainguard/python with latest version
+latest-dev". Why it still counts a merged pull request is not known; that its branch had been
+changed by hand is a guess. The digests reached 53 days, the freshness check failed every week from
+2026-11-23, and the published image gathered 82 findings, ten of them high. They were set by hand
+once more (#84).
+
+The two rules above asked people to work around a tool that knows a digest bump by its tag, when the
+tag never changes. [Digestabot](https://github.com/chainguard-dev/digestabot), which Chainguard wrote
+for this way of pinning, compares the digests themselves. The `base image bump` workflow runs it
+every Monday, ahead of the freshness check:
+
+- Both stages move in one pull request. While it stays open, the next run refreshes it, so it cannot
+  age; if it was closed, the next run opens another. Neither rule is needed any more.
+- A new digest is proposed only if Chainguard's release workflow signed it. Otherwise the job fails.
+- It uses the workflow's own token, so no secret is stored. In exchange, GitHub waits for a click on
+  "Approve workflows to run" before it runs the checks of that pull request, and the repository must
+  allow Actions to open pull requests.
+
+Renovate would do it too, and could replace Dependabot altogether. It was not chosen because it is an
+app with write access to the repository, where one image needed a fix.
+
+Dependabot keeps everything else, and no longer lists the Dockerfile. The freshness check stays, for
+the reason given in November: it is what made this visible, a second time.
