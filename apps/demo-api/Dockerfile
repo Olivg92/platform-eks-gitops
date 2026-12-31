@@ -12,7 +12,7 @@
 # request is open, so one left unmerged holds back every later bump. The image
 # freshness workflow fails when the digests fall behind: see docs/adr/0011.
 
-FROM cgr.dev/chainguard/python:latest-dev@sha256:6b7c43c25f9446e8b1cf850797826a3d40b7cccdc6370c6e1b31cb28adae0a18 AS build
+FROM cgr.dev/chainguard/python:latest-dev@sha256:b9cabe396188a17d474a24306eef77ae8301e4364fa4f6104eec458ffb99eb10 AS build
 USER root
 WORKDIR /install
 COPY requirements.txt .
@@ -20,7 +20,7 @@ COPY requirements.txt .
 # so a Python version bump cannot silently break the import path below.
 RUN pip install --no-cache-dir --target=/install/deps -r requirements.txt
 
-FROM cgr.dev/chainguard/python:latest@sha256:a57ac9d33d8ca6eb2946d1d7e93a5600153d02e0c7c1fa3a322fc343f89451f5
+FROM cgr.dev/chainguard/python:latest@sha256:eab23edc9a9c42351600f625c2270b784dd114dc90af8f0ae3ec37436f9f6af9
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/opt/deps
