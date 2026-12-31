@@ -8,9 +8,9 @@
 # and keeps the build and runtime interpreters on the same version, which
 # compiled dependencies (pydantic-core, uvloop) require.
 #
-# Dependabot proposes the digest bumps, but no new one while its previous pull
-# request is open, so one left unmerged holds back every later bump. The image
-# freshness workflow fails when the digests fall behind: see docs/adr/0011.
+# Every Monday, the base image bump workflow proposes the newest digests, both in
+# one pull request. The image freshness workflow fails when they fall behind all
+# the same: see docs/adr/0011.
 
 FROM cgr.dev/chainguard/python:latest-dev@sha256:b9cabe396188a17d474a24306eef77ae8301e4364fa4f6104eec458ffb99eb10 AS build
 USER root

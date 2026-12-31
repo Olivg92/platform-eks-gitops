@@ -11,6 +11,7 @@ nobody can reproduce before pushing.
 | manifests render | Every kustomization under `gitops/` rendered and validated, 14 today. The environment roots only list Argo CD Applications; the patches that can break live one level down, so each one is rendered |
 | demo-api image | Built and scanned with Trivy when the application changes. Findings go to the Security tab; a fixable critical one fails the build. Published to GHCR on `main` only, tagged with the commit sha |
 | image freshness | Every Monday, and on demand from the Actions tab. Fails when a pinned base image is more than 14 days old, which means a bump was left unmerged or never raised, and rescans the image published for `main` against the day's vulnerabilities ([ADR 0011](adr/0011-runtime-image-with-no-known-vulnerabilities.md)) |
+| base image bump | Every Monday, ahead of the freshness check, and on demand. [Digestabot](https://github.com/chainguard-dev/digestabot) opens one pull request with the newest build of the pinned base images, once it has verified their signature, and refreshes it while it stays open |
 | terraform plan | Off on the demo account, see below. Where it is on: the plan of `envs/demo` on pull requests touching the infrastructure, posted as a comment |
 
 [`scripts/render-manifests.sh`](../scripts/render-manifests.sh) is the same render check,
@@ -43,8 +44,12 @@ explains why no access key takes its place. On a standard account, apply `terraf
 ## Pinning, and what keeps the pins fresh
 
 Actions are pinned to a commit rather than a tag, since a tag can be moved to point at different
-code. Base images are pinned by digest, and Python dependencies to exact versions. Dependabot
-raises the pull requests that bump all of them every week, so pinning does not mean going stale,
-as long as they are merged: Dependabot proposes no new base image digest while its previous pull
-request is open. The image freshness workflow fails when the base images fall behind, and its
-message says what to do.
+code. Base images are pinned by digest, and Python dependencies to exact versions. Pull requests
+bump all of them every week, so pinning does not mean going stale: Digestabot raises the one for the
+base images, Dependabot all the others. The image freshness workflow fails when the base images fall
+behind all the same, and its message says what to do.
+
+Digestabot runs in a workflow, which has two consequences. GitHub holds back the checks of its pull
+request until someone clicks "Approve workflows to run" on it. And the repository must allow it to
+open one: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests".
+Without that setting, the `base image bump` job fails.

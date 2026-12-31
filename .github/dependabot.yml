@@ -17,18 +17,9 @@ updates:
     commit-message:
       prefix: "chore"
 
-  - package-ecosystem: docker
-    directory: /apps/demo-api
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: "chore"
-    # The build and runtime stages must share a Python version, since compiled
-    # dependencies are built for one interpreter. No group is needed for that:
-    # both stages use chainguard/python, one dependency to Dependabot, so both
-    # digests move in the same pull request (#17 did). Dependabot raises no new
-    # bump while that pull request is open, and most likely none at all once it
-    # is closed, so it is merged, never closed; see docs/adr/0011.
+  # The base image of demo-api is not here. Dependabot knows a digest bump by its
+  # tag, always latest-dev, and has proposed none since #35, even once merged.
+  # The base-image-bump workflow raises that pull request; see docs/adr/0011.
 
   - package-ecosystem: terraform
     directories:
